@@ -35,9 +35,9 @@ describe("indexação (seção 17)", () => {
     for (const m of [homeMeta, termsMeta, privacyMeta, verifyMeta, docsMeta]) expect(m.robots).toEqual({ index: true, follow: true });
   });
 
-  it("robots.txt bloqueia painel, assinatura, APIs, OAuth e MCP; sitemap com as cinco páginas", () => {
+  it("robots.txt bloqueia painel, assinatura, APIs e OAuth, libera a descoberta por assistentes (e o /mcp); sitemap com as cinco páginas", () => {
     const r = robots();
-    expect(r.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/painel", "/assinar/", "/api/", "/oauth/", "/mcp", "/entrar", "/sair"] });
+    expect(r.rules).toEqual({ userAgent: "*", allow: ["/", "/llms.txt", "/llms-full.txt", "/.well-known/"], disallow: ["/painel", "/assinar/", "/api/", "/oauth/", "/entrar", "/sair"] });
     expect(r.sitemap).toBe(`${SITE}/sitemap.xml`);
     expect(sitemap().map((s) => s.url)).toEqual([SITE, `${SITE}/verificar`, `${SITE}/docs/api`, `${SITE}/privacidade`, `${SITE}/termos`]);
   });

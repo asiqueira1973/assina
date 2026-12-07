@@ -3,8 +3,12 @@
 // Bearer: token do OAuth (`assina_mcp_…`) ou a chave de API (`assina_…`, para clientes por
 // arquivo). Sem credencial válida: 401 com WWW-Authenticate apontando os metadados do recurso
 // (RFC 9728), exposto pelo CORS — é o que faz o "Add custom connector" achar o OAuth sozinho.
+// GET sem Accept: text/event-stream (navegador, ou agente lendo a página) não é pedido MCP: recebe
+// um texto que explica o endpoint e como conectar. Cliente MCP que abre o GET pede text/event-stream
+// e segue o caminho normal (401 sem credencial).
 import type { NextRequest } from "next/server";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { endpointText, discoveryUrls } from "@/server/agents/discovery";
 import { trackApiCall } from "@/server/analytics/client";
 import { requireCredential } from "@/server/auth/api-credential";
 import { requestMeta } from "@/server/http";
@@ -55,7 +59,24 @@ async function logRejected(req: NextRequest, body: string, res: Response): Promi
   });
 }
 
+// GET de navegador ou de agente lendo a página. Recebe: a requisição. Devolve: o texto que explica
+// o endpoint (200, text/plain), com Link para os metadados OAuth e o /llms.txt; ou null se for MCP.
+function readableGet(req: NextRequest): Response | null {
+  if (req.method !== "GET" || (req.headers.get("accept") ?? "").includes("text/event-stream")) return null;
+  const u = discoveryUrls();
+  return new Response(endpointText(), {
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "x-robots-tag": "noindex",
+      link: `<${u.resourceMeta}>; rel="oauth-protected-resource", <${u.llms}>; rel="describedby"; type="text/plain", <${u.card}>; rel="describedby"; type="application/json"`,
+      ...corsHeaders(),
+    },
+  });
+}
+
 async function handle(req: NextRequest): Promise<Response> {
+  const readable = readableGet(req);
+  if (readable) return readable;
   const auth = await requireCredential(req, ["api", "mcp"]);
   if (auth instanceof Response) {
     return withCors(auth, { "www-authenticate": `Bearer resource_metadata="${resourceMetadataUrl()}"` });

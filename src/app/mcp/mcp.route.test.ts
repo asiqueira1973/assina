@@ -18,7 +18,8 @@ import { POST as register } from "../oauth/registrar/route";
 import { POST as decide } from "../oauth/autorizar/decidir/route";
 import { POST as token } from "../oauth/token/route";
 import { POST as revoke } from "../api/painel/integracoes/conexoes/[id]/revogar/route";
-import { POST as mcp } from "./route";
+import { MCP_TOOL_CATALOG } from "@/server/mcp/tools";
+import { GET as mcpGet, POST as mcp } from "./route";
 
 const accounts: string[] = [];
 let outbox: EmailMessage[] = [];
@@ -163,6 +164,23 @@ describe("/mcp (seção 13.3)", () => {
     expect(res.headers.get("access-control-expose-headers")).toContain("www-authenticate");
   });
 
+  it("GET de navegador (sem Accept: text/event-stream) recebe 200 em texto explicando o endpoint; GET de cliente MCP segue no 401", async () => {
+    const browser = await mcpGet(new NextRequest(`${SITE}/mcp`, { headers: { accept: "text/html,application/xhtml+xml,*/*;q=0.8" } }));
+    expect(browser.status).toBe(200);
+    expect(browser.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(browser.headers.get("x-robots-tag")).toBe("noindex");
+    expect(browser.headers.get("link")).toContain(`<${SITE}/.well-known/oauth-protected-resource>; rel="oauth-protected-resource"`);
+    const text = await browser.text();
+    expect(text.split("\n")[0]).toBe(`Este é o endpoint MCP do Assina (Streamable HTTP): ${SITE}/mcp`);
+    expect(text).toContain(`${SITE}/llms.txt`);
+    const bare = await mcpGet(new NextRequest(`${SITE}/mcp`));
+    expect(bare.status).toBe(200);
+
+    const sse = await mcpGet(new NextRequest(`${SITE}/mcp`, { headers: { accept: "text/event-stream" } }));
+    expect(sse.status).toBe(401);
+    expect(sse.headers.get("www-authenticate")).toBe(`Bearer resource_metadata="${SITE}/.well-known/oauth-protected-resource"`);
+  });
+
   it("ferramentas: lista com anotações; criar nunca envia; enviar, ver, lembrar, link e cancelar com ator mcp", async () => {
     const a = await account();
     const bearer = await oauthToken(a.cookie);
@@ -170,6 +188,8 @@ describe("/mcp (seção 13.3)", () => {
     expect(init.body.result.serverInfo.name).toBe("assina");
 
     const tools = (await rpc(bearer, "tools/list")).body.result.tools as { name: string; annotations?: Record<string, boolean> }[];
+    // O catálogo do /llms.txt e do /.well-known/mcp.json é o mesmo do tools/list, na mesma ordem.
+    expect(tools.map((t) => t.name)).toEqual(MCP_TOOL_CATALOG.map((t) => t.name));
     expect(tools.map((t) => t.name).sort()).toEqual(["cancelar_envelope", "criar_envelope", "enviar_envelope", "lembrar_signatarios", "link_do_documento", "listar_envelopes", "ver_envelope"]);
     expect(tools.find((t) => t.name === "listar_envelopes")!.annotations).toMatchObject({ readOnlyHint: true });
     expect(tools.find((t) => t.name === "cancelar_envelope")!.annotations).toMatchObject({ destructiveHint: true });

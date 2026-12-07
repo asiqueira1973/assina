@@ -318,6 +318,8 @@ O endereço do servidor MCP é `https://assina.app.br/mcp` (Streamable HTTP). El
 
 No Claude Code, o mesmo pode ser feito pela linha de comando: `claude mcp add --transport http assina https://assina.app.br/mcp --header "Authorization: Bearer assina_…"`.
 
+Para assistentes que procuram o conector sozinhos, o site publica `https://assina.app.br/llms.txt` (URL do conector logo no topo, transporte, OAuth, ferramentas e passo a passo), `https://assina.app.br/.well-known/mcp.json` (manifesto do servidor) e, na página inicial, a seção "Conecte ao seu assistente de IA". Um GET de navegador em `/mcp` devolve um texto que explica como conectar.
+
 As ferramentas são `listar_envelopes`, `ver_envelope`, `criar_envelope` (só rascunho; nunca envia), `enviar_envelope` (o assistente confirma antes), `lembrar_signatarios`, `cancelar_envelope` e `link_do_documento`. O MCP não exclui envelope e não mexe na chave nem no webhook.
 
 O MCP não posiciona campos. Sem campo de assinatura, a assinatura não aparece sobre as linhas do documento: ela fica no manifesto anexado ao final e num selo no rodapé de cada página ("Assinado eletronicamente por … · Código …"), e vale do mesmo jeito. O assistente avisa isso ao criar e ao enviar. Para a assinatura aparecer num lugar específico, posicione os campos no editor do painel antes de enviar.

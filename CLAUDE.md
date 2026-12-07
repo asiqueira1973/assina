@@ -48,4 +48,5 @@ Bug: teste que reproduz → ver falhar → commit → `touch .claude/fix-mode` �
 - Analytics só por `track()` (`src/server/analytics/client.ts`), que não espera nem lança; propriedade nova entra no esquema `.strict()` de `events.ts` (o que não está lá é descartado). Teste: `setAnalyticsSinkForTests` + `flushAnalytics()`. O `tests/setup.ts` apaga `VISAO_*`.
 - O relógio do servidor e o do banco não são o mesmo (no Mac, o Docker fica cerca de 100 ms à frente). Data gravada pelo servidor e comparada com `now()` do banco precisa de folga ou de partir de uma data do banco (bug do `concluido_em` no 8.13).
 - Origem externa nova no navegador (outro domínio do R2, uma fonte, um script) → ajuste a CSP em `next.config.ts`, senão a página quebra só em produção.
+- Ferramenta nova no MCP → entra também em `MCP_TOOL_CATALOG` (`src/server/mcp/tools.ts`): é a lista do `/llms.txt` e do `/.well-known/mcp.json`, e o teste do `/mcp` confere que bate com o `tools/list`.
 - Quando o agente errar a mesma coisa duas vezes, a correção entra aqui.

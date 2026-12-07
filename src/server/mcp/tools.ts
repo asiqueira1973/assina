@@ -58,9 +58,24 @@ async function missingSignatureField(envelopeId: string): Promise<boolean> {
   return signers!.some((s) => !withField.has(s.id));
 }
 
+// Nome e versão do servidor (serverInfo do initialize e manifesto /.well-known/mcp.json).
+export const MCP_SERVER_INFO = { name: "assina", version: "1.0.0" } as const;
+
+// Catálogo das 7 ferramentas, na ordem de registro, com a chave do texto em copy.mcpTools. É o que
+// o /llms.txt e o manifesto listam; o teste do /mcp confere que bate com o tools/list.
+export const MCP_TOOL_CATALOG = [
+  { name: "listar_envelopes", key: "listar" },
+  { name: "ver_envelope", key: "ver" },
+  { name: "criar_envelope", key: "criar" },
+  { name: "enviar_envelope", key: "enviar" },
+  { name: "lembrar_signatarios", key: "lembrar" },
+  { name: "cancelar_envelope", key: "cancelar" },
+  { name: "link_do_documento", key: "link" },
+] as const satisfies readonly { name: string; key: keyof typeof T }[];
+
 // Monta o servidor da requisição. Recebe: a conta e quem pediu. Devolve: o McpServer.
 export function buildMcpServer(account: Account, meta: RequestMeta): McpServer {
-  const server = new McpServer({ name: "assina", version: "1.0.0" });
+  const server = new McpServer({ ...MCP_SERVER_INFO });
   const contaId = account.id;
 
   server.registerTool(

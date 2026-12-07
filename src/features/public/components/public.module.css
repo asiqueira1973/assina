@@ -16,6 +16,10 @@
 .section { display: flex; flex-direction: column; gap: 10px; }
 .section h2 { margin: 12px 0 0; font-size: 20px; font-weight: 700; }
 .section p { margin: 0; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.copyField { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.code { flex: 1 1 260px; min-width: 0; padding: 12px 14px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--bg); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; overflow-wrap: anywhere; user-select: all; }
+.copyButton { min-height: var(--tap); padding: 0 20px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.copyButton:focus-visible, .section a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .footer { width: 100%; max-width: 640px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 0; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: 14px; color: var(--text-secondary); }
 .footer a { color: var(--text-secondary); text-decoration: none; padding: 4px 0; }
 .footer a:hover { color: var(--text); }
